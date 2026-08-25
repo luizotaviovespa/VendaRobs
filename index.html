@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de Vendas — Rob's</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body { background: #f7f4ef; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #16130f; }
+  }
+
+  .viz-root {
+    color-scheme: light;
+    --surface-0:      #f7f4ef;
+    --surface-1:      #fffdf9;
+    --surface-2:      #efe9df;
+    --border:         rgba(30,22,14,0.12);
+    --border-strong:  rgba(30,22,14,0.22);
+    --text-primary:   #211a12;
+    --text-secondary: #6b6055;
+    --text-muted:     #948a7e;
+    --accent:         #B81D22;
+    --accent-ink:     #ffffff;
+    --accent-soft:    #f6dcda;
+    --holding:        #2D204E;
+    --grid:           #e5ded2;
+    --baseline:       #c9c0b1;
+
+    --wd-1: #2a78d6; /* segunda  - blue    */
+    --wd-2: #eb6834; /* terca    - orange  */
+    --wd-3: #1baf7a; /* quarta   - aqua    */
+    --wd-4: #b8860b; /* quinta   - yellow, darkened for light-surface contrast */
+    --wd-5: #d1548c; /* sexta    - magenta, darkened for contrast */
+    --wd-6: #008300; /* sabado   - green   */
+    --wd-7: #4a3aa7; /* domingo  - violet  */
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .viz-root {
+      color-scheme: dark;
+      --surface-0:      #16130f;
+      --surface-1:      #1f1a14;
+      --surface-2:      #2a231b;
+      --border:         rgba(255,247,237,0.10);
+      --border-strong:  rgba(255,247,237,0.18);
+      --text-primary:   #fbf6ee;
+      --text-secondary: #c9bfb0;
+      --text-muted:     #948a7c;
+      --accent:         #e2453f;
+      --accent-ink:     #1a1208;
+      --accent-soft:    #3e1c19;
+      --holding:        #a79bd6;
+      --grid:           #322a20;
+      --baseline:       #4a4032;
+
+      --wd-1: #3987e5;
+      --wd-2: #d95926;
+      --wd-3: #199e70;
+      --wd-4: #c98500;
+      --wd-5: #d55181;
+      --wd-6: #2fae2f;
+      --wd-7: #9085e9;
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --surface-0:      #16130f;
+    --surface-1:      #1f1a14;
+    --surface-2:      #2a231b;
+    --border:         rgba(255,247,237,0.10);
+    --border-strong:  rgba(255,247,237,0.18);
+    --text-primary:   #fbf6ee;
+    --text-secondary: #c9bfb0;
+    --text-muted:     #948a7c;
+    --accent:         #e2453f;
+    --accent-ink:     #1a1208;
+    --accent-soft:    #3e1c19;
+    --holding:        #a79bd6;
+    --grid:           #322a20;
+    --baseline:       #4a4032;
+
+    --wd-1: #3987e5;
+    --wd-2: #d95926;
+    --wd-3: #199e70;
+    --wd-4: #c98500;
+    --wd-5: #d55181;
+    --wd-6: #2fae2f;
+    --wd-7: #9085e9;
+  }
+
+  .viz-root {
+    background: var(--surface-0);
+    color: var(--text-primary);
+    font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    min-height: 100%;
+    padding: clamp(20px, 4vw, 48px);
+    box-sizing: border-box;
+  }
+  .viz-root * { box-sizing: border-box; }
+  .wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+
+  .masthead { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+  .masthead-left { display: flex; flex-direction: column; gap: 4px; }
+  .eyebrow { font-family: "Instrument Sans", system-ui, sans-serif; font-size: 12.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; }
+  .eyebrow .holding { color: var(--holding); }
+  .eyebrow .sep { color: var(--text-muted); font-weight: 500; }
+  .eyebrow .vertical { color: var(--accent); }
+  h1 { font-family: "Instrument Sans", system-ui, sans-serif; font-size: clamp(26px, 3.4vw, 36px); font-weight: 700; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+  .subtitle { color: var(--text-secondary); font-size: 14.5px; margin: 0; }
+
+  .month-nav { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .month-nav-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+  .month-tabs { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 2px; }
+  .month-tab { font-family: "Instrument Sans", sans-serif; font-size: 13.5px; font-weight: 600; color: var(--text-secondary); background: transparent; border: none; border-radius: 7px; padding: 8px 16px; cursor: pointer; transition: background .15s ease, color .15s ease; white-space: nowrap; }
+  .month-tab.active { background: var(--accent); color: var(--accent-ink); }
+  .month-tab:not(.active):not(:disabled):hover { background: var(--border); }
+  .month-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .month-tab:disabled { color: var(--text-muted); cursor: not-allowed; opacity: 0.55; }
+  .month-tab .pending-dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--text-muted); margin-left: 6px; vertical-align: 2px; }
+
+  .period-chip { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; color: var(--text-secondary); background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px; white-space: nowrap; }
+
+  .stat-row { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+  .stat-tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+  .stat-label { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+  .stat-value { font-family: "IBM Plex Mono", monospace; font-size: clamp(19px, 2vw, 24px); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .stat-sub { font-size: 12.5px; color: var(--text-secondary); }
+  .stat-sub .dot { display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:6px; vertical-align:1px; }
+  .stat-sub.delta-up { color: #0ca30c; }
+  .stat-sub.delta-down { color: var(--accent); }
+
+  .panel { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 22px clamp(16px,3vw,28px) 24px; }
+  .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+  .panel-title { font-family: "Instrument Sans", system-ui, sans-serif; font-size: 16.5px; font-weight: 700; margin: 0; }
+  .panel-note { font-size: 12.5px; color: var(--text-muted); margin: 2px 0 0; }
+
+  .toggle { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 3px; gap: 2px; }
+  .toggle button { font-family: inherit; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); background: transparent; border: none; border-radius: 6px; padding: 6px 13px; cursor: pointer; transition: background .15s ease, color .15s ease; }
+  .toggle button.active { background: var(--accent); color: var(--accent-ink); }
+  .toggle button:not(.active):hover { background: var(--border); }
+  .toggle button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .chart-scroll { overflow-x: auto; }
+  .bars-svg { width: 100%; height: auto; min-width: 560px; display: block; }
+  .bar-shape { cursor: pointer; }
+  .bar-value { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; font-weight: 600; fill: var(--text-primary); }
+  .bar-axis-label { font-family: "Instrument Sans", sans-serif; fill: var(--text-secondary); }
+  .bar-axis-sub { font-family: "Instrument Sans", sans-serif; fill: var(--text-muted); }
+  .grid-line { stroke: var(--grid); stroke-width: 1; }
+  .baseline-line { stroke: var(--baseline); stroke-width: 1; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--text-secondary); }
+  .legend-swatch { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead th { text-align: right; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); padding: 0 10px 10px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
+  thead th:first-child, tbody td:first-child { text-align: left; }
+  tbody td { padding: 11px 10px; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-2); }
+  .day-cell { display: flex; align-items: center; gap: 9px; font-weight: 600; }
+  .day-dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+  .pct-bar-cell { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+  .pct-bar-track { width: 64px; height: 6px; border-radius: 4px; background: var(--surface-2); overflow: hidden; flex: none; }
+  .pct-bar-fill { height: 100%; border-radius: 4px; }
+  tfoot td { padding: 12px 10px 2px; font-weight: 700; border-top: 1px solid var(--border-strong); }
+
+  .table-scroll { overflow-x: auto; }
+
+  .foot-note { font-size: 12px; color: var(--text-muted); text-align: center; padding-top: 4px; }
+  .foot-note .flag { color: var(--accent); font-weight: 600; }
+
+  @media (max-width: 720px) {
+    .stat-row { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .masthead { flex-direction: column; }
+    .month-nav { align-items: flex-start; width: 100%; }
+    .month-tabs { width: 100%; }
+    .month-tab { flex: 1; text-align: center; }
+  }
+
+</style>
+</head>
+<body>
+
+<div class="viz-root">
+  <div class="wrap">
+
+    <header class="masthead">
+      <div class="masthead-left">
+        <span class="eyebrow"><span class="holding">Grupo Ragga</span><span class="sep"> · </span><span class="vertical">Restaurantes — Unidade Rob's</span></span>
+        <h1>Vendas por dia da semana</h1>
+        <p class="subtitle" id="subtitle">Faturamento agrupado por dia da semana, com base no relatório de vendas por data.</p>
+      </div>
+      <div class="month-nav">
+        <span class="month-nav-label">Mês de referência</span>
+        <div class="month-tabs" id="monthTabs" role="group" aria-label="Selecionar mês"></div>
+        <span class="period-chip" id="periodChip"></span>
+      </div>
+    </header>
+
+    <section class="stat-row" id="statRow" aria-label="Indicadores do mês"></section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <p class="panel-title">Faturamento por dia da semana</p>
+          <p class="panel-note" id="chartNote"></p>
+        </div>
+        <div class="toggle" role="group" aria-label="Métrica do gráfico">
+          <button type="button" id="btnTotal" class="active" aria-pressed="true">Total do mês</button>
+          <button type="button" id="btnAvg" aria-pressed="false">Média por dia</button>
+        </div>
+      </div>
+      <div class="chart-scroll">
+        <svg class="bars-svg" id="barsSvg" viewBox="0 0 920 340" role="img" aria-labelledby="chartTitleDesc"></svg>
+      </div>
+      <p id="chartTitleDesc" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);">Gráfico de barras mostrando o faturamento de cada dia da semana no mês selecionado</p>
+      <div class="legend" id="legend"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <p class="panel-title">Detalhamento por dia da semana</p>
+          <p class="panel-note" id="tableNote">unidade Rob's</p>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table id="dataTable">
+          <thead>
+            <tr>
+              <th>Dia da semana</th>
+              <th>Ocorrências</th>
+              <th>Total vendido</th>
+              <th>Média por dia</th>
+              <th>Itens vendidos</th>
+              <th>% do faturamento</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+          <tfoot>
+            <tr>
+              <td>Total do mês</td>
+              <td id="fTotalDays"></td>
+              <td id="fTotal"></td>
+              <td id="fAvg"></td>
+              <td id="fQty"></td>
+              <td>100,0%</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <p class="foot-note" id="footNote"></p>
+  </div>
+</div>
+
+<script>
+
+(function () {
+  // ---- data: total sales (R$) by weekday, per month, unit ROBS ----
+  // Each month keeps its own independent breakdown — nothing is summed across months.
+  var MONTHS = {
+    mai: {
+      label: 'Maio',
+      periodLabel: '01–31 mai. 2026 · 31 dias',
+      subtitle: 'Faturamento agrupado por dia da semana em maio de 2026.',
+      tableNote: 'Maio de 2026 · unidade Rob’s',
+      footNote: 'Fonte: relatório de vendas por data · filial ROBS · 01 a 31 de maio de 2026 · valores em R$ (Total de vendas à vista + a prazo).',
+      days: [
+        { key: 'seg', label: 'Segunda-feira', short: 'Seg', occ: 4, total: 10850.37, qty: 1807, color: 'var(--wd-1)' },
+        { key: 'ter', label: 'Terça-feira',   short: 'Ter', occ: 4, total: 14260.14, qty: 2335, color: 'var(--wd-2)' },
+        { key: 'qua', label: 'Quarta-feira',  short: 'Qua', occ: 4, total: 16765.50, qty: 2507, color: 'var(--wd-3)' },
+        { key: 'qui', label: 'Quinta-feira',  short: 'Qui', occ: 4, total: 12518.08, qty: 2045, color: 'var(--wd-4)' },
+        { key: 'sex', label: 'Sexta-feira',   short: 'Sex', occ: 5, total: 31230.49, qty: 4897, color: 'var(--wd-5)' },
+        { key: 'sab', label: 'Sábado',        short: 'Sáb', occ: 5, total: 28031.27, qty: 3965, color: 'var(--wd-6)' },
+        { key: 'dom', label: 'Domingo',       short: 'Dom', occ: 5, total: 33454.76, qty: 5347, color: 'var(--wd-7)' }
+      ]
+    },
+    jun: {
+      label: 'Junho',
+      periodLabel: '01–30 jun. 2026 · 29 dias com vendas',
+      subtitle: 'Faturamento agrupado por dia da semana em junho de 2026.',
+      tableNote: 'Junho de 2026 · unidade Rob’s',
+      footNote: 'Fonte: relatório de vendas por data · filial ROBS · 01 a 30 de junho de 2026 · valores em R$ (Total de vendas à vista + a prazo). <span class="flag">24/06 (quarta-feira) sem registros de venda na planilha.</span>',
+      days: [
+        { key: 'seg', label: 'Segunda-feira', short: 'Seg', occ: 5, total: 15968.46, qty: 2595, color: 'var(--wd-1)' },
+        { key: 'ter', label: 'Terça-feira',   short: 'Ter', occ: 5, total: 14134.52, qty: 2508, color: 'var(--wd-2)' },
+        { key: 'qua', label: 'Quarta-feira',  short: 'Qua', occ: 3, total: 11591.73, qty: 1819, color: 'var(--wd-3)' },
+        { key: 'qui', label: 'Quinta-feira',  short: 'Qui', occ: 4, total: 15392.46, qty: 2638, color: 'var(--wd-4)' },
+        { key: 'sex', label: 'Sexta-feira',   short: 'Sex', occ: 4, total: 17894.21, qty: 2946, color: 'var(--wd-5)' },
+        { key: 'sab', label: 'Sábado',        short: 'Sáb', occ: 4, total: 17851.93, qty: 3097, color: 'var(--wd-6)' },
+        { key: 'dom', label: 'Domingo',       short: 'Dom', occ: 4, total: 26785.86, qty: 4755, color: 'var(--wd-7)' }
+      ]
+    },
+    jul: {
+      label: 'Julho',
+      periodLabel: '01–31 jul. 2026 · 31 dias',
+      subtitle: 'Faturamento agrupado por dia da semana em julho de 2026.',
+      tableNote: 'Julho de 2026 · unidade Rob’s',
+      footNote: 'Fonte: relatório de vendas por data · filial ROBS · 01 a 31 de julho de 2026 · valores em R$ (Total de vendas à vista + a prazo).',
+      days: [
+        { key: 'seg', label: 'Segunda-feira', short: 'Seg', occ: 4, total: 14895.43, qty: 3315, color: 'var(--wd-1)' },
+        { key: 'ter', label: 'Terça-feira',   short: 'Ter', occ: 4, total: 14395.11, qty: 3373, color: 'var(--wd-2)' },
+        { key: 'qua', label: 'Quarta-feira',  short: 'Qua', occ: 5, total: 17472.45, qty: 3569, color: 'var(--wd-3)' },
+        { key: 'qui', label: 'Quinta-feira',  short: 'Qui', occ: 5, total: 18162.96, qty: 3763, color: 'var(--wd-4)' },
+        { key: 'sex', label: 'Sexta-feira',   short: 'Sex', occ: 5, total: 29683.74, qty: 6076, color: 'var(--wd-5)' },
+        { key: 'sab', label: 'Sábado',        short: 'Sáb', occ: 4, total: 24558.87, qty: 4954, color: 'var(--wd-6)' },
+        { key: 'dom', label: 'Domingo',       short: 'Dom', occ: 4, total: 30379.95, qty: 6551, color: 'var(--wd-7)' }
+      ]
+    }
+  };
+  var MONTH_ORDER = ['mai', 'jun', 'jul'];
+
+  // derive totals per available month
+  MONTH_ORDER.forEach(function (k) {
+    var m = MONTHS[k];
+    if (m.pending) return;
+    m.grandTotal = m.days.reduce(function (s, d) { return s + d.total; }, 0);
+    m.grandQty = m.days.reduce(function (s, d) { return s + d.qty; }, 0);
+    m.grandDays = m.days.reduce(function (s, d) { return s + d.occ; }, 0);
+    m.days.forEach(function (d) { d.avg = d.total / d.occ; d.pct = d.total / m.grandTotal * 100; });
+  });
+
+  function brl(v, decimals) {
+    return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: decimals == null ? 2 : decimals, maximumFractionDigits: decimals == null ? 2 : decimals });
+  }
+  function num(v) { return v.toLocaleString('pt-BR'); }
+
+  var currentMonth = 'jul';
+  var mode = 'total'; // 'total' | 'avg'
+
+  // ---- month tabs ----
+  var monthTabs = document.getElementById('monthTabs');
+  MONTH_ORDER.forEach(function (k) {
+    var m = MONTHS[k];
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'month-tab' + (k === currentMonth ? ' active' : '');
+    btn.textContent = m.label + ' 2026';
+    if (m.pending) {
+      btn.disabled = true;
+      btn.title = 'Aguardando o relatório de ' + m.label.toLowerCase() + '/2026';
+      btn.innerHTML = m.label + ' 2026<span class="pending-dot" title="Aguardando dados"></span>';
+    } else {
+      btn.addEventListener('click', function () {
+        currentMonth = k;
+        Array.prototype.forEach.call(monthTabs.children, function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        renderAll();
+      });
+    }
+    monthTabs.appendChild(btn);
+  });
+
+  // ---- bar chart geometry ----
+  var svg = document.getElementById('barsSvg');
+  var chartNote = document.getElementById('chartNote');
+  var W = 920, H = 340;
+  var padL = 64, padR = 16, padT = 16, padB = 44;
+  var plotW = W - padL - padR, plotH = H - padT - padB;
+
+  function fmtAxis(v) {
+    if (v >= 1000) return (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + 'k';
+    return v.toFixed(0);
+  }
+  function niceMax(v) {
+    var mag = Math.pow(10, Math.floor(Math.log10(v)));
+    var steps = [1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 7.5, 10];
+    for (var i = 0; i < steps.length; i++) {
+      if (v <= steps[i] * mag) return steps[i] * mag;
+    }
+    return 10 * mag;
+  }
+
+  function renderChart(m) {
+    var DAYS = m.days;
+    var vals = DAYS.map(function (d) { return mode === 'total' ? d.total : d.avg; });
+    var maxVal = niceMax(Math.max.apply(null, vals) * 1.12);
+    var ticks = 4;
+    var svgParts = [];
+
+    for (var t = 0; t <= ticks; t++) {
+      var v = maxVal * t / ticks;
+      var y = padT + plotH - (v / maxVal) * plotH;
+      svgParts.push('<line class="grid-line" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"></line>');
+      svgParts.push('<text class="bar-axis-sub" x="' + (padL - 10) + '" y="' + (y + 4).toFixed(1) + '" font-size="11" text-anchor="end">' + fmtAxis(v) + '</text>');
+    }
+
+    var n = DAYS.length;
+    var slot = plotW / n;
+    var barW = Math.min(58, slot * 0.56);
+
+    DAYS.forEach(function (d, i) {
+      var v = mode === 'total' ? d.total : d.avg;
+      var barH = (v / maxVal) * plotH;
+      var cx = padL + slot * i + slot / 2;
+      var x = cx - barW / 2;
+      var y = padT + plotH - barH;
+      svgParts.push(
+        '<g class="bar-shape" data-idx="' + i + '">' +
+        '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(barH, 1).toFixed(1) + '" rx="4" fill="' + d.color + '"></rect>' +
+        '<text class="bar-value" x="' + cx.toFixed(1) + '" y="' + (y - 10).toFixed(1) + '" font-size="12.5" text-anchor="middle">' + brl(v, 0) + '</text>' +
+        '<text class="bar-axis-label" x="' + cx.toFixed(1) + '" y="' + (padT + plotH + 20).toFixed(1) + '" font-size="12.5" font-weight="600" text-anchor="middle">' + d.short + '</text>' +
+        '<text class="bar-axis-sub" x="' + cx.toFixed(1) + '" y="' + (padT + plotH + 35).toFixed(1) + '" font-size="10.5" text-anchor="middle">' + d.occ + (d.occ === 1 ? ' dia' : ' dias') + '</text>' +
+        '</g>'
+      );
+    });
+
+    svgParts.push('<line class="baseline-line" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + (padT + plotH).toFixed(1) + '" y2="' + (padT + plotH).toFixed(1) + '"></line>');
+
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.innerHTML = svgParts.join('');
+
+    Array.prototype.forEach.call(svg.querySelectorAll('.bar-shape'), function (g) {
+      var d = DAYS[+g.getAttribute('data-idx')];
+      var title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+      title.textContent = d.label + ' — Total: ' + brl(d.total, 2) + ' · Média/dia: ' + brl(d.avg, 2) + ' · ' + d.occ + ' ocorrências · ' + d.pct.toFixed(1) + '% do faturamento do mês';
+      g.appendChild(title);
+    });
+
+    chartNote.textContent = mode === 'total'
+      ? 'Soma do mês selecionado — cada barra é a soma de todas as ocorrências do dia no período.'
+      : 'Média por ocorrência — compensa dias da semana que aparecem um número diferente de vezes no mês.';
+  }
+
+  function renderLegend(m) {
+    var legend = document.getElementById('legend');
+    legend.innerHTML = '';
+    m.days.forEach(function (d) {
+      var item = document.createElement('span');
+      item.className = 'legend-item';
+      item.innerHTML = '<span class="legend-swatch" style="background:' + d.color + '"></span>' + d.short;
+      legend.appendChild(item);
+    });
+  }
+
+  function renderStats(m) {
+    var best = m.days.reduce(function (a, b) { return b.total > a.total ? b : a; });
+    var worst = m.days.reduce(function (a, b) { return b.total < a.total ? b : a; });
+    var stats = [
+      { label: 'Faturamento do mês', value: brl(m.grandTotal, 2), sub: m.grandDays + ' dias · ' + m.label.toLowerCase() + '/2026', dot: null },
+      { label: 'Melhor dia da semana', value: best.label, sub: brl(best.total, 0) + ' no mês', dot: best.color },
+      { label: 'Menor volume', value: worst.label, sub: brl(worst.total, 0) + ' no mês', dot: worst.color },
+      { label: 'Ticket médio diário', value: brl(m.grandTotal / m.grandDays, 0), sub: 'média entre todos os dias', dot: null }
+    ];
+    var statRow = document.getElementById('statRow');
+    statRow.innerHTML = '';
+    stats.forEach(function (s) {
+      var tile = document.createElement('div');
+      tile.className = 'stat-tile';
+      tile.innerHTML =
+        '<span class="stat-label">' + s.label + '</span>' +
+        '<span class="stat-value">' + s.value + '</span>' +
+        '<span class="stat-sub">' + (s.dot ? '<span class="dot" style="background:' + s.dot + '"></span>' : '') + s.sub + '</span>';
+      statRow.appendChild(tile);
+    });
+  }
+
+  function renderTable(m) {
+    var tbody = document.getElementById('tableBody');
+    tbody.innerHTML = '';
+    m.days.forEach(function (d) {
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td><span class="day-cell"><span class="day-dot" style="background:' + d.color + '"></span>' + d.label + '</span></td>' +
+        '<td>' + d.occ + '</td>' +
+        '<td>' + brl(d.total, 2) + '</td>' +
+        '<td>' + brl(d.avg, 2) + '</td>' +
+        '<td>' + num(d.qty) + '</td>' +
+        '<td><span class="pct-bar-cell"><span class="pct-bar-track"><span class="pct-bar-fill" style="width:' + d.pct.toFixed(1) + '%; background:' + d.color + '"></span></span>' + d.pct.toFixed(1).replace('.', ',') + '%</span></td>';
+      tbody.appendChild(tr);
+    });
+    document.getElementById('fTotalDays').textContent = m.grandDays;
+    document.getElementById('fTotal').textContent = brl(m.grandTotal, 2);
+    document.getElementById('fAvg').textContent = brl(m.grandTotal / m.grandDays, 2);
+    document.getElementById('fQty').textContent = num(m.grandQty);
+  }
+
+  function renderAll() {
+    var m = MONTHS[currentMonth];
+    document.getElementById('subtitle').textContent = m.subtitle;
+    document.getElementById('periodChip').textContent = m.periodLabel;
+    document.getElementById('tableNote').textContent = m.tableNote;
+    document.getElementById('footNote').innerHTML = m.footNote;
+    renderStats(m);
+    renderChart(m);
+    renderLegend(m);
+    renderTable(m);
+  }
+
+  document.getElementById('btnTotal').addEventListener('click', function () {
+    mode = 'total';
+    this.classList.add('active'); this.setAttribute('aria-pressed', 'true');
+    var other = document.getElementById('btnAvg');
+    other.classList.remove('active'); other.setAttribute('aria-pressed', 'false');
+    renderChart(MONTHS[currentMonth]);
+  });
+  document.getElementById('btnAvg').addEventListener('click', function () {
+    mode = 'avg';
+    this.classList.add('active'); this.setAttribute('aria-pressed', 'true');
+    var other = document.getElementById('btnTotal');
+    other.classList.remove('active'); other.setAttribute('aria-pressed', 'false');
+    renderChart(MONTHS[currentMonth]);
+  });
+
+  renderAll();
+})();
+
+</script>
+
+</body>
+</html>
